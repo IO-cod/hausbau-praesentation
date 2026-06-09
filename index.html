@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vom Grundstück zum Eigenheim — Real World Edition</title>
+<script>window.CESIUM_BASE_URL='https://cdnjs.cloudflare.com/ajax/libs/cesium/1.122.0/';</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cesium/1.122.0/Widgets/widgets.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cesium/1.122.0/Cesium.js"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style2.css">
+<style>
+#three{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity 1.6s ease;z-index:2}
+#cesium{transition:opacity 1.6s ease,filter 1.4s ease}
+#blueprint{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.1s ease;z-index:5}
+#blueprint.show{opacity:1}
+#blueprint .bp-line{stroke:#39E0A6;fill:none;filter:drop-shadow(0 0 4px rgba(57,224,166,.7))}
+#blueprint.show .draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:bpdraw 1.8s ease forwards}
+@keyframes bpdraw{to{stroke-dashoffset:0}}
+#blueprint text{fill:#39E0A6;font-family:'Space Grotesk';letter-spacing:.18em}
+/* ---- interior room module (austauschbare Renderings) ---- */
+#rooms{position:fixed;inset:0;z-index:3;opacity:0;visibility:hidden;background:#06101d;overflow:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+#rooms.show{opacity:1;visibility:visible;transition:opacity .9s ease}
+#rooms .rm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;will-change:transform,opacity}
+#rooms .rm.kb{animation:kbpan 16s ease-out forwards}
+@keyframes kbpan{0%{transform:scale(1.05)}100%{transform:scale(1.18)}}
+#rooms .rm-vig{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(135% 120% at 50% 38%,transparent 42%,rgba(3,9,18,.6) 100%)}
+.rm-ph{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1s ease;
+  background:radial-gradient(120% 120% at 50% 26%,#13314f 0%,#0a1a2c 55%,#050d17 100%)}
+.rm-ph.kb{animation:phpan 18s ease-out forwards}
+@keyframes phpan{0%{transform:scale(1)}100%{transform:scale(1.05)}}
+.rm-ph .frame{width:min(58vw,720px);height:min(44vh,440px);border:1.6px dashed rgba(57,224,166,.4);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(180deg,rgba(20,48,79,.32),rgba(8,20,34,.14))}
+.rm-ph .frame svg{width:52px;height:52px;color:rgba(57,224,166,.55)}
+.rm-ph .badge{font-family:'Space Grotesk';font-weight:500;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#39E0A6}
+.rm-ph .slot{position:absolute;bottom:64px;left:0;right:0;text-align:center;font-family:'Space Grotesk';font-size:12.5px;letter-spacing:.05em;color:#7e93a8}
+.rm-ph .slot code{color:#a7bccf}
+</style>
+</head>
+<body>
+<div id="cesium"></div>
+<canvas id="three"></canvas>
+<div id="blueprint"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <g opacity=".5">
+    <pattern id="bpgrid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#39E0A6" stroke-width="0.6" opacity=".5"/></pattern>
+    <rect width="1280" height="720" fill="url(#bpgrid)"/>
+  </g>
+  <g transform="translate(640,360) rotate(-17)">
+    <polygon class="bp-line draw" points="-46,-250 46,-250 56,250 -56,250" stroke-width="2.5"/>
+    <line class="bp-line draw" x1="-150" y1="0" x2="150" y2="0" stroke-width="1.2" opacity=".7"/>
+    <line class="bp-line draw" x1="0" y1="-300" x2="0" y2="300" stroke-width="1.2" opacity=".7"/>
+    <rect class="bp-line draw" x="-40" y="-110" width="80" height="150" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="48" y="-256" font-size="20" font-weight="700">971 m²</text>
+    <text x="48" y="48" font-size="14" font-weight="500" opacity=".85">BAUFENSTER</text>
+  </g>
+  <g transform="translate(80,640)"><text font-size="13" font-weight="500" opacity=".8">VERMESSUNG · UNTER DEM BERGE</text>
+    <line class="bp-line" x1="0" y1="12" x2="240" y2="12" stroke-width="1" opacity=".6"/></g>
+</svg></div>
+<div id="rooms"><img id="rmA" class="rm" alt=""><img id="rmB" class="rm" alt=""><div id="rmPh" class="rm-ph"></div><div class="rm-vig"></div></div>
+<div id="ui">
+  <div class="grain"></div>
+  <div class="cine-bars"><span></span><span></span></div>
+  <div class="vig"></div>
+  <div class="scrim scrim-top"></div>
+  <div class="scrim scrim-bottom"></div>
+  <div id="topbar">
+    <div class="brand"><span class="bdot"></span>VOM GRUNDSTÜCK ZUM EIGENHEIM <em>· Real World Edition</em></div>
+    <div id="coord" class="coord">—</div>
+  </div>
+  <div id="card" class="card">
+    <div class="card-eyebrow"></div><h1 class="card-title"></h1><p class="card-sub"></p><div class="card-team"></div>
+  </div>
+  <div id="lower">
+    <div class="l-eyebrow"><span class="l-num">01</span><span class="l-tag">STANDORT</span></div>
+    <div class="l-title"></div><div class="l-desc"></div><div class="l-stats"></div>
+  </div>
+  <div id="rail"></div>
+  <div id="speaker" class="speaker"><span class="dot"></span><span class="nm"></span><span class="role">Sprecher</span></div>
+  <div id="counter"><b>01</b><span>/ 22</span></div>
+  <div id="progress"><i></i></div>
+  <div id="hint"><span><kbd>→</kbd> weiter</span><span><kbd>←</kbd> zurück</span><span><kbd>F</kbd> Vollbild</span></div>
+  <div id="attrib">Satellit: Esri World Imagery · Gebäude © OpenStreetMap · 3D: three.js</div>
+  <div id="loading"><div class="spin"></div><span>Satellitendaten werden geladen …</span></div>
+</div>
+<script src="site.js"></script>
+<script src="app2.js"></script>
+<script>window.__ARCH_EMBED=true;</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
