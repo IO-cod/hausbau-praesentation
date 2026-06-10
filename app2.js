@@ -16,7 +16,7 @@ const plotCenter={lon:PLOT.lon, lat:PLOT.lat-42/110540};
 
 /* ============================================================ VIEWER */
 Cesium.Ion.defaultAccessToken=undefined;
-const esri=new Cesium.UrlTemplateImageryProvider({url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',maximumLevel:19,credit:'Esri World Imagery'});
+const esri=new Cesium.UrlTemplateImageryProvider({url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',maximumLevel:20,credit:'Esri World Imagery'});
 const viewer=new Cesium.Viewer('cesium',{
   baseLayer:new Cesium.ImageryLayer(esri),
   baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,
@@ -44,16 +44,8 @@ let SITE=null;
 const streetEnt=[];
 function renderSite(site){
   SITE=site;
-  site.buildings.forEach(b=>{
-    if(b.ring.length<3)return;
-    const near=b.d<60;
-    viewer.entities.add({polygon:{
-      hierarchy:Cesium.Cartesian3.fromDegreesArray(flat(b.ring)),
-      height:0, extrudedHeight:(b.levels||2)*3+1.2,
-      material:(near?Cesium.Color.fromCssColorString('#cad4dd'):Cesium.Color.fromCssColorString('#9aa7b4')).withAlpha(.95),
-      outline:false
-    }});
-  });
+  // Nachbargebäude werden bewusst NICHT als graue Klötze extrudiert —
+  // die echten, fotorealistischen Dächer stecken bereits im Satellitenbild (sauberer Google-Earth-Look).
   site.streets.filter(s=>s.name==='Unter dem Berge').forEach(s=>{
     const e=viewer.entities.add({show:false,polyline:{positions:Cesium.Cartesian3.fromDegreesArray(flat(s.line)),width:7,clampToGround:true,
       material:new Cesium.PolylineGlowMaterialProperty({glowPower:.25,color:Cesium.Color.fromCssColorString('#39E0A6')})}});
@@ -151,8 +143,8 @@ const STOPS=[
  {eyebrow:['05','Ilm-Kreis'],title:'Ilm-Kreis',desc:'Zwischen Arnstadt, Ilmenau und Erfurt — bestens angebunden über A71 & A4.',cam:{lon:11.0,lat:50.57,h:66000,heading:0,pitch:-74,dur:3200},speaker:2,ref:.6},
  {eyebrow:['06','Stadtilm'],title:'Stadt Stadtilm',desc:'99326 Stadtilm — mit dem Ortsteil Niederwillingen.',cam:{lon:11.072,lat:50.733,h:11000,heading:6,pitch:-66,dur:3000},speaker:2,ref:.5},
  {eyebrow:['07','Niederwillingen'],title:'Niederwillingen',desc:'Ein ruhiger Ortsteil im Ilmtal — überwiegend Einfamilienhäuser.',cam:{lon:11.030,lat:50.756,h:2300,heading:12,pitch:-56,dur:3000},speaker:0},
- {eyebrow:['08','Unter dem Berge'],title:'Unter dem Berge 4',desc:'Die Zieladresse im Ortskern — mit echter Nachbarbebauung und Zufahrt.',cam:{lon:11.03525,lat:50.77035,h:145,heading:34,pitch:-24,dur:3000},speaker:2,street:true},
- {eyebrow:['09','Das Grundstück'],title:'971 m² Bauland',desc:'Ein langer, schmaler Zuschnitt: ca. 12 m breit, 85 m tief — voll erschlossen.',stats:[['971','m²','Fläche'],['55.000','€','Kaufpreis'],['12 × 85','m','Zuschnitt']],cam:{lon:11.035887,lat:50.771032,h:52,heading:30,pitch:-31,dur:2600},speaker:2,plot:true,house:0},
+ {eyebrow:['08','Unter dem Berge'],title:'Unter dem Berge 4',desc:'Die Zieladresse im Ortskern von Niederwillingen — eingebettet in die bestehende Nachbarschaft.',cam:{lon:11.0338,lat:50.7674,h:300,heading:20,pitch:-35,dur:3000},speaker:2,street:true},
+ {eyebrow:['09','Das Grundstück'],title:'971 m² Bauland',desc:'Ein langer, schmaler Zuschnitt: ca. 12 m breit, 85 m tief — voll erschlossen.',stats:[['971','m²','Fläche'],['55.000','€','Kaufpreis'],['12 × 85','m','Zuschnitt']],cam:{lon:11.0351,lat:50.7696,h:130,heading:20,pitch:-38,dur:2600},speaker:2,plot:true,house:0},
  {eyebrow:['10','Übergang'],title:'Von der Realität zur Vision',desc:'Das reale Grundstück verwandelt sich in unsere Planung — Vermessung, Baufenster, Architektur.',transition:true,arch:0,speaker:3},
  {eyebrow:['11','Vermessung'],title:'Vermessung & Blueprint',desc:'Grundstücksgrenzen, Achsen und das Baufenster für das Einfamilienhaus.',arch:1,speaker:3},
  {eyebrow:['12','Modell'],title:'Drahtgittermodell',desc:'Das Volumen entsteht — 1,5 Geschosse: Vollgeschoss plus Staffelgeschoss.',arch:2,speaker:3},
